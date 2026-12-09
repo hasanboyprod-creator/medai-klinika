@@ -1,16 +1,18 @@
 // Mahalliy ishga tushirish: `npm run dev` → http://localhost:3000
-// (.env.local dagi GEMINI_API_KEY ni o'qiydi; Vercel'da kerak emas)
+// (.env.local yoki .env dagi GEMINI_API_KEY ni o'qiydi; Vercel'da kerak emas)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import handler from "./api/chat.js";
 
-try {
-  for (const line of fs.readFileSync(".env.local", "utf8").split("\n")) {
-    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
-  }
-} catch {}
+for (const file of [".env.local", ".env"]) {
+  try {
+    for (const line of fs.readFileSync(file, "utf8").split("\n")) {
+      const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
+      if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+    }
+  } catch {}
+}
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
 const PUB = path.resolve("public");
