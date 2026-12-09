@@ -1,0 +1,11 @@
+{
+  "name": "medai-klinika",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MedAI — klinika uchun Gemini asosidagi tibbiy AI yordamchi",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.js"
+  },
+  "engines": { "node": ">=18" }
+}

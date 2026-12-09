@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>MedAI Klinika — Tibbiy AI yordamchi</title>
+  <meta name="description" content="MedAI — klinika uchun sun'iy intellekt asosidagi tibbiy maslahatchi: simptomlar tahlili, tahlil natijalari, dorilar, qabulga yozilish." />
+  <meta name="theme-color" content="#060b18" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2306b6d4'/><path d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='white'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- Fon: aurora + zarrachalar -->
+  <div class="bg" aria-hidden="true">
+    <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+    <div class="grid-overlay"></div>
+    <canvas id="particles"></canvas>
+  </div>
+
+  <!-- ============ 1. INTRO (splash) ============ -->
+  <section id="splash" class="screen active" aria-label="Yuklanmoqda">
+    <div class="splash-inner">
+      <div class="logo-orb">
+        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+        <svg class="cross" viewBox="0 0 64 64"><path d="M24 8h16v16h16v16H40v16H24V40H8V24h16z"/></svg>
+      </div>
+      <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none">
+        <path d="M0 60 H170 L190 60 L205 30 L220 95 L240 10 L258 105 L272 60 H330 L345 48 L360 60 H600" />
+      </svg>
+      <h1 class="splash-title"><span>Med</span><span class="accent">AI</span></h1>
+      <p class="splash-sub">Klinikangizning aqlli tibbiy yordamchisi</p>
+      <div class="loader"><span></span></div>
+    </div>
+  </section>
+
+  <!-- ============ 2. KIRISH (auth) ============ -->
+  <section id="auth" class="screen" aria-label="Kirish">
+    <div class="auth-wrap">
+      <div class="auth-hero">
+        <div class="brand"><span class="brand-mark">+</span> MedAI <em>Klinika</em></div>
+        <h2 class="hero-title">
+          <span class="line"><span>Sog'lig'ingiz —</span></span>
+          <span class="line"><span>sun'iy intellekt</span></span>
+          <span class="line"><span class="grad">nazoratida.</span></span>
+        </h2>
+        <p class="hero-text">Simptomlar tahlili, tahlil natijalarini tushuntirish, dori ma'lumotlari, qabulga yozilish va birinchi yordam — barchasi bir joyda, 24/7.</p>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="pulse-card glass">
+            <div class="pc-head"><span class="dot live"></span> Yurak urishi <b id="bpm">72</b> <small>BPM</small></div>
+            <svg viewBox="0 0 300 60" class="mini-ecg"><path d="M0 30 H80 L90 30 L98 14 L106 48 L116 4 L126 54 L134 30 H300"/></svg>
+          </div>
+          <div class="float-chip c1 glass">🩺 Simptomlar tahlili</div>
+          <div class="float-chip c2 glass">🧪 Tahlil natijalari</div>
+          <div class="float-chip c3 glass">💊 Dori ma'lumoti</div>
+          <div class="float-chip c4 glass">📅 Onlayn qabul</div>
+        </div>
+        <ul class="hero-stats">
+          <li><b data-count="24">0</b><span>/7 ishlaydi</span></li>
+          <li><b data-count="15">0</b><span>+ yo'nalish</span></li>
+          <li><b data-count="3">0</b><span> tilda javob</span></li>
+        </ul>
+      </div>
+
+      <div class="auth-card glass" id="authCard">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="login" role="tab">Kirish</button>
+          <button class="tab" data-tab="register" role="tab">Ro'yxatdan o'tish</button>
+          <span class="tab-indicator"></span>
+        </div>
+
+        <form id="loginForm" class="auth-form active" autocomplete="on" novalidate>
+          <h3>Xush kelibsiz 👋</h3>
+          <p class="muted">Hisobingizga kiring va maslahatni davom ettiring</p>
+          <label class="field"><input type="tel" name="phone" required placeholder=" " autocomplete="tel" /><span>Telefon raqam</span><i>📱</i></label>
+          <label class="field"><input type="password" name="password" required placeholder=" " autocomplete="current-password" /><span>Parol</span><i class="toggle-pass" role="button" tabindex="0" aria-label="Parolni ko'rsatish">👁</i></label>
+          <p class="form-error" aria-live="polite"></p>
+          <button class="btn primary shine" type="submit"><span>Kirish</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        </form>
+
+        <form id="registerForm" class="auth-form" autocomplete="on" novalidate>
+          <h3>Yangi hisob ✨</h3>
+          <p class="muted">Shaxsiy tibbiy yordamchingizni sozlang</p>
+          <label class="field"><input type="text" name="name" required placeholder=" " autocomplete="name" /><span>Ism familiya</span><i>👤</i></label>
+          <div class="row2">
+            <label class="field"><input type="number" name="age" min="0" max="120" placeholder=" " /><span>Yosh</span></label>
+            <label class="field select"><select name="gender"><option value="">—</option><option>Erkak</option><option>Ayol</option></select><span>Jins</span></label>
+          </div>
+          <label class="field"><input type="tel" name="phone" required placeholder=" " autocomplete="tel" /><span>Telefon raqam</span><i>📱</i></label>
+          <label class="field"><input type="password" name="password" required minlength="4" placeholder=" " autocomplete="new-password" /><span>Parol (kamida 4 belgi)</span><i class="toggle-pass" role="button" tabindex="0" aria-label="Parolni ko'rsatish">👁</i></label>
+          <p class="form-error" aria-live="polite"></p>
+          <button class="btn primary shine" type="submit"><span>Hisob yaratish</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></button>
+        </form>
+
+        <div class="divider"><span>yoki</span></div>
+        <button class="btn ghost" id="guestBtn">Mehmon sifatida davom etish</button>
+        <p class="tiny">Kirish orqali siz ma'lumotlar faqat shu qurilmada saqlanishiga rozilik bildirasiz.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. ASOSIY ILOVA ============ -->
+  <section id="app" class="screen" aria-label="MedAI">
+    <aside class="sidebar glass" id="sidebar">
+      <div class="side-top">
+        <div class="brand"><span class="brand-mark">+</span> MedAI</div>
+        <button class="icon-btn only-mobile" id="closeSide" aria-label="Yopish">✕</button>
+      </div>
+      <button class="btn primary new-chat" id="newChat">＋ Yangi suhbat</button>
+      <nav class="nav">
+        <p class="nav-label">AI xizmatlar</p>
+        <button class="nav-item active" data-view="chat" data-mode="chat"><span>🤖</span>AI shifokor maslahati</button>
+        <button class="nav-item" data-view="chat" data-mode="symptoms"><span>🩺</span>Simptomlar tahlili</button>
+        <button class="nav-item" data-view="chat" data-mode="labs"><span>🧪</span>Tahlil natijalari</button>
+        <button class="nav-item" data-view="chat" data-mode="meds"><span>💊</span>Dorilar haqida</button>
+        <button class="nav-item" data-view="chat" data-mode="firstaid"><span>🚑</span>Birinchi yordam</button>
+        <p class="nav-label">Klinika</p>
+        <button class="nav-item" data-view="booking"><span>📅</span>Qabulga yozilish</button>
+        <button class="nav-item" data-view="departments"><span>🏥</span>Bo'limlar va shifokorlar</button>
+        <button class="nav-item" data-view="calc"><span>📊</span>Sog'liq kalkulyatorlari</button>
+      </nav>
+      <div class="history">
+        <p class="nav-label">Suhbatlar tarixi</p>
+        <ul id="historyList"></ul>
+      </div>
+      <div class="user-box">
+        <div class="avatar" id="avatar">M</div>
+        <div class="u-info"><b id="userName">Mehmon</b><small id="userMeta">Profil</small></div>
+        <button class="icon-btn" id="logoutBtn" title="Chiqish" aria-label="Chiqish">⎋</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" id="openSide" aria-label="Menyu">☰</button>
+        <div class="top-title"><h2 id="viewTitle">AI shifokor maslahati</h2><span class="status"><span class="dot live"></span>Onlayn · Gemini</span></div>
+        <a class="sos" href="tel:103" title="Tez yordam 103"><span class="sos-ring"></span>SOS 103</a>
+      </header>
+
+      <!-- Chat -->
+      <div class="view active" id="view-chat">
+        <div class="messages" id="messages"></div>
+        <div class="composer-wrap">
+          <div class="chips" id="chips"></div>
+          <form class="composer glass" id="composer">
+            <textarea id="input" rows="1" placeholder="Savolingizni yozing… (masalan: 3 kundan beri bosh og'rig'i)" maxlength="6000"></textarea>
+            <button type="button" class="icon-btn mic" id="micBtn" title="Ovozli kiritish" aria-label="Ovozli kiritish">🎙</button>
+            <button type="submit" class="send" id="sendBtn" aria-label="Yuborish"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-6-8-2z"/></svg></button>
+          </form>
+          <p class="disclaimer">MedAI tashxis qo'ymaydi va shifokorni almashtirmaydi. Shoshilinch holatda <a href="tel:103">103</a> ga qo'ng'iroq qiling.</p>
+        </div>
+      </div>
+
+      <!-- Booking -->
+      <div class="view scroll" id="view-booking">
+        <div class="panel-grid">
+          <form class="glass panel" id="bookingForm">
+            <h3>📅 Qabulga yozilish</h3>
+            <label class="field select"><select name="dept" id="deptSelect" required></select><span>Bo'lim</span></label>
+            <label class="field select"><select name="doctor" id="doctorSelect" required></select><span>Shifokor</span></label>
+            <label class="field"><input type="date" name="date" id="dateInput" required placeholder=" " /><span>Sana</span></label>
+            <p class="nav-label">Vaqtni tanlang</p>
+            <div class="slots" id="slots"></div>
+            <label class="field"><textarea name="note" rows="2" placeholder=" "></textarea><span>Shikoyat (ixtiyoriy)</span></label>
+            <button class="btn primary shine" type="submit"><span>Tasdiqlash</span></button>
+          </form>
+          <div class="glass panel">
+            <h3>🗂 Mening qabullarim</h3>
+            <ul class="appt-list" id="apptList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Departments -->
+      <div class="view scroll" id="view-departments">
+        <div class="dept-grid" id="deptGrid"></div>
+      </div>
+
+      <!-- Calculators -->
+      <div class="view scroll" id="view-calc">
+        <div class="calc-grid">
+          <form class="glass panel calc" data-calc="bmi">
+            <h3>⚖️ Tana massasi indeksi (TMI)</h3>
+            <div class="row2"><label class="field"><input name="h" type="number" placeholder=" " required /><span>Bo'y (sm)</span></label>
+            <label class="field"><input name="w" type="number" placeholder=" " required /><span>Vazn (kg)</span></label></div>
+            <button class="btn primary">Hisoblash</button><div class="calc-out"></div>
+          </form>
+          <form class="glass panel calc" data-calc="bmr">
+            <h3>🔥 Kunlik kaloriya ehtiyoji</h3>
+            <div class="row2"><label class="field"><input name="h" type="number" placeholder=" " required /><span>Bo'y (sm)</span></label>
+            <label class="field"><input name="w" type="number" placeholder=" " required /><span>Vazn (kg)</span></label></div>
+            <div class="row2"><label class="field"><input name="a" type="number" placeholder=" " required /><span>Yosh</span></label>
+            <label class="field select"><select name="g"><option value="m">Erkak</option><option value="f">Ayol</option></select><span>Jins</span></label></div>
+            <label class="field select"><select name="act"><option value="1.2">Kam harakat</option><option value="1.375">Yengil faollik</option><option value="1.55" selected>O'rtacha faollik</option><option value="1.725">Yuqori faollik</option></select><span>Faollik</span></label>
+            <button class="btn primary">Hisoblash</button><div class="calc-out"></div>
+          </form>
+          <form class="glass panel calc" data-calc="water">
+            <h3>💧 Kunlik suv me'yori</h3>
+            <label class="field"><input name="w" type="number" placeholder=" " required /><span>Vazn (kg)</span></label>
+            <button class="btn primary">Hisoblash</button><div class="calc-out"></div>
+          </form>
+          <form class="glass panel calc" data-calc="preg">
+            <h3>🤰 Tug'ruq sanasi (taxminiy)</h3>
+            <label class="field"><input name="d" type="date" placeholder=" " required /><span>Oxirgi hayz boshlangan kun</span></label>
+            <button class="btn primary">Hisoblash</button><div class="calc-out"></div>
+          </form>
+          <form class="glass panel calc" data-calc="bp">
+            <h3>❤️ Qon bosimi bahosi</h3>
+            <div class="row2"><label class="field"><input name="s" type="number" placeholder=" " required /><span>Sistolik</span></label>
+            <label class="field"><input name="d" type="number" placeholder=" " required /><span>Diastolik</span></label></div>
+            <button class="btn primary">Baholash</button><div class="calc-out"></div>
+          </form>
+          <div class="glass panel emergency">
+            <h3>🚨 Shoshilinch raqamlar</h3>
+            <a href="tel:103" class="em"><b>103</b> Tez tibbiy yordam</a>
+            <a href="tel:112" class="em"><b>112</b> Yagona qutqaruv xizmati</a>
+            <a href="tel:101" class="em"><b>101</b> Yong'in xavfsizligi</a>
+            <a href="tel:102" class="em"><b>102</b> Ichki ishlar</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
