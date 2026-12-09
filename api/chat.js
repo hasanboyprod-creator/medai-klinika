@@ -29,7 +29,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  // Vercel'ga kiritishda tez-tez uchraydigan xatolarni tozalash: bo'sh joy, qo'shtirnoq, "GEMINI_API_KEY=" prefiksi
+  const apiKey = String(process.env.GEMINI_API_KEY || "")
+    .trim()
+    .replace(/^GEMINI_API_KEY\s*=\s*/i, "")
+    .replace(/^["'`]+|["'`]+$/g, "")
+    .trim();
   if (!apiKey) {
     return res.status(500).json({ error: "GEMINI_API_KEY sozlanmagan (Vercel → Settings → Environment Variables)." });
   }
@@ -109,7 +114,13 @@ export default async function handler(req, res) {
   if (!upstream) {
     clearInterval(ping);
     const busy = /high demand|overloaded|unavailable/i.test(lastErr);
-    res.write(`data: ${JSON.stringify({ error: busy ? "Gemini serverlari hozir band. Bir oz kutib, qayta urinib ko'ring." : lastErr })}\n\n`);
+    const badKey = /api key not valid|API_KEY_INVALID/i.test(lastErr);
+    const msg = busy
+      ? "Gemini serverlari hozir band. Bir oz kutib, qayta urinib ko'ring."
+      : badKey
+        ? `Gemini API kalit noto'g'ri (uzunligi: ${apiKey.length}, boshlanishi: "${apiKey.slice(0, 5)}…"). Vercel → Settings → Environment Variables'da GEMINI_API_KEY qiymatini tekshiring va Redeploy qiling.`
+        : lastErr;
+    res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
     return res.end();
   }
 
